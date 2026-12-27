@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 280" role="img" aria-label="Three folders on a shelf. Letters fly into the first two. A cat sleeps on the third, so its letter waits.">
+  <defs>
+    <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c2b2d"/><stop offset="1" stop-color="#35524c"/></linearGradient>
+    <g id="folder">
+      <path d="M0 22q0-10 10-10h50l14 16h86q10 0 10 10v82q0 10-10 10H10q-10 0-10-10z" fill="#c98b3a"/>
+      <path d="M0 50q0-8 8-8h154q8 0 8 8v72q0 8-8 8H8q-8 0-8-8z" fill="#f0b95c"/>
+    </g>
+    <g id="letter">
+      <rect width="62" height="40" rx="4" fill="#fbf4e4"/>
+      <path d="M3 5l28 20L59 5" fill="none" stroke="#b9a88a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </defs>
+  <rect width="960" height="280" rx="14" fill="url(#wall)"/>
+  <rect y="234" width="960" height="14" fill="#7a4f2a"/>
+  <rect y="248" width="960" height="8" fill="#56361c"/>
+  <use href="#folder" x="110" y="104"/>
+  <use href="#folder" x="395" y="104"/>
+  <use href="#folder" x="680" y="104"/>
+  <g fill="none" stroke="#9fc7b5" stroke-width="3" stroke-dasharray="2 12" stroke-linecap="round">
+    <path d="M40 44q80-34 140 34"/>
+    <path d="M320 40q90-30 146 36"/>
+  </g>
+  <use href="#letter" transform="translate(166 62) rotate(12)"/>
+  <use href="#letter" transform="translate(452 58) rotate(-9)"/>
+  <use href="#letter" transform="translate(880 192) rotate(4)"/>
+  <g transform="translate(700 72)">
+    <ellipse cx="68" cy="50" rx="62" ry="26" fill="#e07a3f"/>
+    <path d="M120 58q34 6 24 40-3 9-10 5 6-26-20-29z" fill="#c9652d"/>
+    <circle cx="22" cy="42" r="23" fill="#e98a50"/>
+    <path d="M4 30L3 8l17 13zM26 20L40 5l3 22z" fill="#e98a50"/>
+    <path d="M10 43q5 5 10 0M27 43q5 5 10 0" fill="none" stroke="#5b2a10" stroke-width="3" stroke-linecap="round"/>
+    <path d="M21 51l3 3 3-3z" fill="#5b2a10"/>
+    <path d="M64 27q6 12 0 22M84 26q6 12 0 22" fill="none" stroke="#c9652d" stroke-width="5" stroke-linecap="round"/>
+  </g>
+  <g fill="#cfe3d8" font-family="Segoe UI, Arial, sans-serif" font-weight="600"><text x="842" y="58" font-size="20">z</text><text x="860" y="42" font-size="27">z</text><text x="884" y="26" font-size="34">z</text></g>
+</svg>

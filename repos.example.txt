@@ -1,0 +1,4 @@
+# One folder per line. A star at the end means: every git folder in there.
+#
+# C:\work\shop-bot
+# C:\FXServer\resources\*

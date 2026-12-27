@@ -1,80 +1,104 @@
-# Auto Fetch and Pull Script for GitHub Desktop (Windows PowerShell)
+<p align="center"><img src="docs/header.svg" width="100%" alt="Three folders on a shelf. Letters fly into the first two. A cat sleeps on the third, so its letter waits."></p>
 
-This script automates the process of fetching and pulling updates from the origin remote repository using GitHub Desktop on Windows. It helps streamline the synchronization of your local project with the latest changes from the remote repository.
+# AutoGitPull
 
-# Please Star the project if you like it!
+Your friends push. Your server still runs the version from Tuesday.
 
-## Prerequisites
+AutoGitPull keeps the git folders on a Windows PC or server up to date by itself. It only moves a folder forward when nothing of yours gets in the way. If somebody is working in there, it says so and leaves the folder alone.
 
-Before using this script, ensure that you have the following:
+```text
+> .\fetch.ps1 C:\work\*
 
-- Windows operating system
-- GitHub Desktop installed on your machine
-- A local Git repository connected to a remote repository on GitHub
+AutoGitPull 2.0.0  01:27  4 folders
 
-## Instructions
+  left alone   garage    your own version of secret.json would be replaced
+  left alone   map-pack  your own version of server.cfg would be replaced
+  updated      shop-bot  2 new commits  19cd6f1 -> d1a86a4
+                 + Fix the price of apples (Ben)
+                 + Open the shop on Sundays (Ana)
+  up to date   website
 
-Follow these steps to use the script:
+  1 updated, 1 up to date, 2 left alone, 0 failed
+```
 
-1. Open a text editor or PowerShell Integrated Scripting Environment (ISE).
-2. Copy the script provided below and paste it into your text editor or PowerShell ISE.
+## Set it up
 
-`$projectPath = "Enter File Path here"`
+You need Windows and [git](https://git-scm.com/download/win).
 
-Change to the project directory
-`cd $projectPath`
+1. [Download the ZIP](https://github.com/Korivash/AutoGitPull/archive/refs/heads/main.zip) and unpack it somewhere permanent, for example `C:\Tools\AutoGitPull`.
+2. Copy `repos.example.txt` to `repos.txt` and write your folders into it, one per line. A star means every git folder in there:
 
-Pull the updated content
-Write-Host "Pulling updates from the origin remote..."
-git fetch origin
-git pull origin
+   ```text
+   C:\work\shop-bot
+   C:\FXServer\resources\*
+   ```
 
+3. Double-click `start.bat`.
 
+Want to look first? This shows what would happen and leaves your files and branches as they are:
 
-3. Replace `"Enter File Path here"` in the `$projectPath` variable with the actual file path to your project directory. Make sure to enclose the path in double quotes.
-4. Save the script with a `.ps1` file extension, such as `auto-fetch-and-pull.ps1`.
-5. Open GitHub Desktop and ensure that you have the correct repository selected.
-6. Open PowerShell or PowerShell ISE.
-7. Navigate to the directory where you saved the script using the `cd` command.
-8. Execute the script by entering the following command:
+```bat
+start.bat -DryRun
+```
 
-`.\auto-fetch-and-pull.ps1`
+## Let it run by itself
 
+**In a window that stays open**, every 10 minutes:
 
+```bat
+start.bat -Every 10
+```
 
-9. The script will change to the project directory, fetch updates from the origin remote, and pull the latest content into your local repository.
+**With the Windows Task Scheduler**, every 10 minutes. Change the path to yours:
 
-Note: Make sure you have the necessary permissions to fetch and pull updates from the remote repository.
+```bat
+schtasks /create /tn "AutoGitPull" /tr "\"C:\Tools\AutoGitPull\start.bat\" -Log C:\Tools\AutoGitPull\pull.log" /sc minute /mo 10
+```
 
-## Automating the Process
+A small window shows up for a moment each time. To get rid of it, open the task and choose **Run whether user is logged on or not**. Let the task run as the Windows user who cloned the folders; git refuses folders that belong to somebody else.
 
-To automate the process of fetching and pulling updates, you can create a `start.bat` file and add it to Windows Task Manager. The `start.bat` file will execute the PowerShell script at specific intervals.
+## What it will not do
 
-Follow these steps to automate the process using Windows Task Manager:
+- **Replace your changes.** If a file was changed on both sides, the whole folder stays as it is.
+- **Replace files that git ignores.** Plain `git pull` does that without a word: if your `secret.json` is in `.gitignore` and somebody pushes a file with that name, yours is gone. Here it stays.
+- **Merge, rebase, stash, reset or push.** If both sides have new commits, you get a message and decide yourself.
+- **Wait for a password.** If git needs a login, you read that in the result.
+- **Print a login.** If the address of a repo has a token in it, it shows up as `***`.
 
-1. Create a new text file and rename it to `start.bat`.
-2. Open `start.bat` in a text editor and add the following command:
-powershell `-ExecutionPolicy Bypass -File "C:\path\to\auto-fetch-and-pull.ps1"`
+## Options
 
-   Replace `"C:\path\to\auto-fetch-and-pull.ps1"` with the actual path to the `auto-fetch-and-pull.ps1` script file.
-   
-3. Save the `start.bat` file.
-4. Open Windows Task Manager by pressing `Ctrl + Shift + Esc`.
-5. Click on the "Task Scheduler" or "Task Manager" tab, depending on your Windows version.
-6. Click on "Create Task" or "Create Basic Task" to create a new task.
-7. Provide a name and description for the task.
-8. On the "Triggers" tab, click "New" to create a new trigger.
-9. Set the desired schedule for the task (e.g., daily, weekly, etc.).
-10. On the "Actions" tab, click "New" to create a new action.
-11. Browse and select the `start.bat` file that you created.
-12. Click "OK" to save the task.
-13. The task will now run automatically at the specified intervals, executing the PowerShell script and fetching/pulling updates from the remote repository.
+| Option | What it does |
+|---|---|
+| one or more folders | Only these, instead of the ones in `repos.txt` |
+| `-DryRun` | Look, but change no file and no branch. New commits are already downloaded into git's storage |
+| `-Every 10` | Do it again every 10 minutes until you close the window |
+| `-Log pull.log` | Write down what was updated, left alone or failed. Folders with no news are not logged |
+| `-List other.txt` | Use another list than `repos.txt` |
+| `-TimeoutSeconds 60` | Give up on a server that does not answer. Default: 120 |
 
-## Conclusion
+`fetch.ps1` takes the same options if you use PowerShell. The exit code is `0` if all is well, `1` if a folder was left alone or failed, and `2` if there was nothing to do.
 
-With this script, you can automate the process of fetching and pulling updates from the Github Desktop Version. 
+## What the answers mean
 
-## Why do i use this?
+| It says | What to do |
+|---|---|
+| `your own version of ... would be replaced` | Commit, move or delete that file, then run it again |
+| `both sides have new commits` | Merge or rebase by hand, once |
+| `branch ... is not connected to a branch online` | `git push -u origin <branch>`, if you want it online |
+| `it is on a single commit, not on a branch` | `git switch main`, or leave it if that is on purpose |
+| `git needs a login` | Run `git fetch` in that folder once and log in |
+| `this folder belongs to another Windows user` | Change the user of the task, see above |
 
-With multiple developers pushing to a project onto say a VPS this will fetch everyones pushes without disturbing the person currently on the VPS.
+## Coming from the first version?
 
+You wrote your path into `fetch.ps1` or `start.bat`. Your old copy keeps working. For the new one, put the path into `repos.txt` instead, and point your scheduled task at the new `start.bat`.
+
+One thing is different: the old script merged when both sides had new commits. This one leaves the folder alone and tells you.
+
+## Changing the code
+
+It is one file, `fetch.ps1`. The tests build small repos in a temporary folder and never touch yours:
+
+```bat
+powershell -ExecutionPolicy Bypass -File tests\test.ps1
+```
