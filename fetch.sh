@@ -20,7 +20,7 @@ Keeps git folders up to date, and leaves your own changes alone.
 TEXT
 }
 stop() { printf '%s\n' "$*" >&2; exit 2; }
-number() { [[ $2 =~ ^[0-9]{1,5}$ ]] && ((10#$2 >= $3 && 10#$2 <= $4)) || stop "$1 needs a number from $3 to $4."; }
+number() { if ! [[ $2 =~ ^[0-9]{1,5}$ ]] || ((10#$2 < $3 || 10#$2 > $4)); then stop "$1 needs a number from $3 to $4."; fi; }
 
 here=$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")
 dry='' every=0 log='' list='' patience=120 paths=()
@@ -28,7 +28,7 @@ while (($#)); do
     case $1 in
         --dry-run) dry=1 ;;
         --every | --log | --list | --timeout)
-            (($# > 1)) && [[ -n $2 ]] || stop "$1 needs a value."
+            [[ -n ${2:-} ]] || stop "$1 needs a value."
             case $1 in
                 --every) number "$1" "$2" 1 10080; every=$((10#$2)) ;;
                 --timeout) number "$1" "$2" 1 3600; patience=$((10#$2)) ;;
@@ -221,7 +221,7 @@ write_log() {
 }
 
 round() {
-    local folder state note line name branch online out error code width=0
+    local folder state note line name branch online out error code width=0 trouble=0
     local lines=() found=() overlap=()
     local -A count=([updated]=0 ['would update']=0 ['up to date']=0 ['left alone']=0 [failed]=0)
     local -A color=([updated]=32 ['would update']=36 ['up to date']=37 ['left alone']=33 [failed]=31)
@@ -239,11 +239,12 @@ round() {
         printf -v line '%s%*s  %s' "$name" $((width - ${#name})) '' "$note"
         printf '%s\n' "${line%"${line##*[![:space:]]}"}"
         for line in "${lines[@]}"; do paint 90 "                 + $(clean "$line")"; echo; done
+        [[ $state != 'left alone' && $state != failed ]] || trouble=1
         [[ $state == 'up to date' ]] || write_log "$state" "$(clean "$folder")  $note"
     done
     if [[ -n $dry ]]; then line="${count['would update']} would be updated"; else line="${count[updated]} updated"; fi
     printf '\n  %s, %s up to date, %s left alone, %s failed\n' "$line" "${count['up to date']}" "${count['left alone']}" "${count[failed]}"
-    ((${count['left alone']} + ${count[failed]} == 0))
+    return "$trouble"
 }
 
 while :; do

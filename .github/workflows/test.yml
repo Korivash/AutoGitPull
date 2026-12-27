@@ -19,12 +19,8 @@ jobs:
         shell: cmd
 
   linux:
-    runs-on: ${{ matrix.os }}
+    runs-on: ubuntu-latest
     timeout-minutes: 10
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-22.04, ubuntu-24.04]
     steps:
       - uses: actions/checkout@v7
       - run: git --version && bash --version | head -n 1
@@ -49,3 +45,13 @@ jobs:
           systemctl --user start autogitpull.service
           [ "$(git -C ~/friend rev-parse HEAD)" = "$(git -C ~/friend rev-parse origin/main)" ]
           ./fetch.sh
+
+  older-linux:
+    runs-on: ubuntu-latest
+    container: ubuntu:22.04
+    timeout-minutes: 10
+    steps:
+      - run: apt-get update -qq && apt-get install -qqy git python3 procps >/dev/null
+      - uses: actions/checkout@v7
+      - run: git --version
+      - run: bash tests/test.sh
