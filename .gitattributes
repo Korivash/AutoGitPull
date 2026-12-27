@@ -2,3 +2,6 @@
 *.bat text eol=crlf
 *.ps1 text eol=crlf
 *.svg text eol=lf
+*.sh text eol=lf
+*.service text eol=lf
+*.timer text eol=lf

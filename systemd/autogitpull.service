@@ -1,0 +1,8 @@
+[Unit]
+Description=Bring the git folders up to date
+
+[Service]
+Type=oneshot
+ExecStart=%h/AutoGitPull/fetch.sh
+# 1 means a folder was left alone or failed. The journal says which one and why.
+SuccessExitStatus=1

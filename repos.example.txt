@@ -2,3 +2,6 @@
 #
 # C:\work\shop-bot
 # C:\FXServer\resources\*
+#
+# ~/shop-bot
+# /srv/fxserver/resources/*
