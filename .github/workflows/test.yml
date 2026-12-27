@@ -17,3 +17,35 @@ jobs:
       - uses: actions/checkout@v7
       - run: ${{ matrix.shell }} -NoProfile -ExecutionPolicy Bypass -File tests/test.ps1
         shell: cmd
+
+  linux:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, ubuntu-24.04]
+    steps:
+      - uses: actions/checkout@v7
+      - run: git --version && bash --version | head -n 1
+      - run: shellcheck fetch.sh tests/test.sh
+      - run: bash tests/test.sh
+      - name: Set up the timer the way the readme says and let its service run
+        run: |
+          cp -r . ~/AutoGitPull
+          git clone -q https://github.com/Korivash/AutoGitPull ~/friend
+          git -C ~/friend reset -q --hard HEAD~1
+          cd ~/AutoGitPull
+          echo '~/friend' > repos.txt
+          mkdir -p ~/.config/systemd/user
+          cp systemd/autogitpull.* ~/.config/systemd/user/
+          sudo loginctl enable-linger "$USER"
+          export XDG_RUNTIME_DIR=/run/user/$(id -u)
+          for try in $(seq 20); do [ -S "$XDG_RUNTIME_DIR/bus" ] && break; sleep 1; done
+          systemd-analyze --user verify ~/.config/systemd/user/autogitpull.timer
+          systemctl --user daemon-reload
+          systemctl --user enable --now autogitpull.timer
+          systemctl --user list-timers autogitpull.timer
+          systemctl --user start autogitpull.service
+          [ "$(git -C ~/friend rev-parse HEAD)" = "$(git -C ~/friend rev-parse origin/main)" ]
+          ./fetch.sh

@@ -30,7 +30,7 @@ param(
 
 Set-StrictMode -Version 2
 $ErrorActionPreference = 'Stop'
-$version = '2.0.0'
+$version = '2.1.0'
 $utf8 = New-Object System.Text.UTF8Encoding $false
 
 function Find-Git {
