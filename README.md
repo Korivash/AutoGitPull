@@ -154,3 +154,7 @@ powershell -ExecutionPolicy Bypass -File tests\test.ps1
 ```bash
 bash tests/test.sh
 ```
+
+## License
+
+[MIT](LICENSE)
